@@ -180,7 +180,7 @@ const About = ({ reducedMotion = false }: AboutProps) => {
                   <div className="about-image-placeholder" />
                 )}
                 <img
-                  src="/images/school.jpg"
+                  src="/images/hassan.jpg"
                   alt="Hassan Ahmed"
                   className="about-image"
                   onLoad={() => setImageLoading(false)}
