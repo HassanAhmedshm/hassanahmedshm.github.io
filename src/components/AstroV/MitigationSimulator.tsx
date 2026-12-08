@@ -1,26 +1,60 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Shield, Zap, Radio, TrendingUp } from 'lucide-react';
 import { calculateMitigation } from '../../utils/impactCalculator';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useSimulation } from '../contexts/SimulationContext';
 
-export default function MitigationSimulator() {
+interface MitigationSimulatorProps {
+  tntEquivalent?: number;
+}
+
+const STRATEGY_STYLES = {
+  blue: {
+    selectedCard: 'border-blue-500 bg-blue-500/10',
+    selectedIconBg: 'bg-blue-500/20',
+    selectedIconText: 'text-blue-400',
+  },
+  red: {
+    selectedCard: 'border-red-500 bg-red-500/10',
+    selectedIconBg: 'bg-red-500/20',
+    selectedIconText: 'text-red-400',
+  },
+  green: {
+    selectedCard: 'border-green-500 bg-green-500/10',
+    selectedIconBg: 'bg-green-500/20',
+    selectedIconText: 'text-green-400',
+  },
+} as const;
+
+export default function MitigationSimulator({ tntEquivalent: propTnt }: MitigationSimulatorProps) {
   const { results } = useSimulation();
-  const tntEquivalent = results?.tntEquivalent ?? 0;
+  const tntEquivalent = propTnt ?? results?.tntEquivalent ?? 0;
   const [strategy, setStrategy] = useState<'kinetic' | 'nuclear' | 'gravity'>('kinetic');
   const [daysBeforeImpact, setDaysBeforeImpact] = useState(1825);
   const [missionStatus, setMissionStatus] = useState<'ready' | 'launching' | 'successful' | 'failed'>('ready');
+  const launchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (launchTimerRef.current) {
+        clearTimeout(launchTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleLaunch = () => {
+    if (launchTimerRef.current) {
+      clearTimeout(launchTimerRef.current);
+    }
     setMissionStatus('launching');
     const m = calculateMitigation(tntEquivalent, daysBeforeImpact, strategy);
     
-    setTimeout(() => {
-        if (m.successProbability > 50) {
-            setMissionStatus('successful');
-        } else {
-            setMissionStatus('failed');
-        }
+    launchTimerRef.current = setTimeout(() => {
+      if (m.successProbability > 50) {
+        setMissionStatus('successful');
+      } else {
+        setMissionStatus('failed');
+      }
     }, 2000);
   };
 
@@ -83,7 +117,7 @@ export default function MitigationSimulator() {
           {strategies.map((strat) => {
             const Icon = strat.icon;
             const isSelected = strategy === strat.id;
-            const sColor = strat.color === 'blue' ? 'blue' : strat.color === 'red' ? 'red' : 'green';
+            const styles = STRATEGY_STYLES[strat.color as keyof typeof STRATEGY_STYLES];
             return (
               <button
                 key={strat.id}
@@ -93,14 +127,14 @@ export default function MitigationSimulator() {
                 }}
                 className={`p-4 rounded-xl border-2 transition-all ${
                   isSelected
-                    ? `border-${sColor}-500 bg-${sColor}-500/10`
+                    ? styles.selectedCard
                     : 'border-gray-800 bg-gray-900/50 hover:border-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg ${isSelected ? `bg-${sColor}-500/20` : 'bg-gray-800'}`}>
+                  <div className={`p-2 rounded-lg ${isSelected ? styles.selectedIconBg : 'bg-gray-800'}`}>
                     <Icon
-                      className={isSelected ? `text-${sColor}-400` : 'text-gray-500'}
+                      className={isSelected ? styles.selectedIconText : 'text-gray-500'}
                       size={20}
                     />
                   </div>
@@ -179,7 +213,7 @@ export default function MitigationSimulator() {
                     contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '8px' }}
                     itemStyle={{ color: '#3b82f6' }}
                     labelFormatter={(value) => `${value} Year Warning`}
-                    formatter={(value: number) => [`${value.toFixed(1)}%`, 'Success']}
+                    formatter={(value) => [`${Number(value ?? 0).toFixed(1)}%`, 'Success']}
                   />
                   <Line 
                     type="monotone" 

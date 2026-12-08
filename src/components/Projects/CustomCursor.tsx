@@ -33,6 +33,12 @@ const panelTransform = (x: number, y: number): string => {
   return `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -50%)`;
 };
 
+const getCursorCtaLabel = (link: string): string => {
+  if (link.includes('4g-phone.com')) return 'Visit live site ↗';
+  if (link.includes('github.com')) return 'Read case study ↗';
+  return 'View project →';
+};
+
 /**
  * CustomCursor - Floating panel that trails the pointer with a soft lag.
  *
@@ -123,7 +129,7 @@ const CustomCursor = ({ project, positionRef }: CustomCursorProps) => {
         </div>
         {/* Decorative duplicate of the card's own content — the card itself
             is the accessible control, so this stays out of the a11y tree. */}
-        <span className="cursor-link">View project →</span>
+        <span className="cursor-link">{getCursorCtaLabel(project.link)}</span>
       </div>
     </div>
   );

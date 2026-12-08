@@ -1,39 +1,56 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type Dispatch, type SetStateAction } from 'react';
 import { Rocket, AlertTriangle } from 'lucide-react';
 import { AsteroidParams } from '../../utils/impactCalculator';
 import { fetchNASAAsteroids, NASAAsteroid } from '../../services/nasaApi';
 import { useSimulation } from '../contexts/SimulationContext';
 
-export default function ControlPanel() {
-  const { params, setParams, simulationPhase } = useSimulation();
+interface ControlPanelProps {
+  params?: AsteroidParams;
+  onParamsChange?: Dispatch<SetStateAction<AsteroidParams>>;
+  isDisabled?: boolean;
+}
+
+export default function ControlPanel({
+  params: propParams,
+  onParamsChange,
+  isDisabled: propDisabled,
+}: ControlPanelProps) {
+  const ctx = useSimulation();
+  const params = propParams ?? ctx.params;
+  const setParams = onParamsChange ?? ctx.setParams;
+  const isDisabled = propDisabled ?? ctx.simulationPhase !== 'idle';
   const [asteroids, setAsteroids] = useState<NASAAsteroid[]>([]);
   const [loading, setLoading] = useState(true);
   const [showTooltip, setShowTooltip] = useState<string | null>(null);
 
-  const isDisabled = simulationPhase !== 'idle';
-
   useEffect(() => {
+    let active = true;
     fetchNASAAsteroids().then((data) => {
+      if (!active) return;
       setAsteroids(data);
       setLoading(false);
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSliderChange = (key: keyof AsteroidParams, value: number) => {
-    setParams(prev => ({ ...prev, [key]: value }));
+    setParams((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleDensityChange = (density: 'rocky' | 'metallic' | 'icy') => {
-    setParams(prev => ({ ...prev, density }));
+    setParams((prev) => ({ ...prev, density }));
   };
 
   const loadAsteroid = (asteroid: NASAAsteroid) => {
-    setParams({
+    setParams((prev) => ({
+      ...prev,
       diameter: asteroid.diameter,
       velocity: asteroid.velocity,
       angle: 45,
       density: 'rocky',
-    });
+    }));
   };
 
   return (

@@ -11,8 +11,6 @@ import {
   Mail,
   Menu,
   X,
-  ArrowRight,
-  ChevronRight,
 } from "lucide-react";
 import {
   BarChart,
@@ -26,19 +24,6 @@ import {
 } from "recharts";
 
 gsap.registerPlugin(ScrollTrigger);
-
-/* ─────────────── Design Tokens ─────────────── */
-const c = {
-  navy: "#0B1D2A",
-  dark: "#071420",
-  surface: "#0F2A3D",
-  teal: "#17B2A6",
-  mint: "#AEEBE1",
-  lightMint: "#E6FAF6",
-  gray: "#8BA3B5",
-  white: "#FFFFFF",
-  border: "#1A3D52",
-} as const;
 
 /* ─────────────── Chart Data ─────────────── */
 const datasetData = [
@@ -65,12 +50,16 @@ function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0B1D2A]/90 backdrop-blur-md border-b border-[#1A3D52]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-        <a href="#" className="flex items-center gap-2 group">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="flex items-center gap-2 group"
+        >
           <Eye className="w-7 h-7 text-[#17B2A6]" />
           <span className="text-[#E6FAF6] font-semibold text-lg tracking-tight">
             OPTISCAN AI
           </span>
-        </a>
+        </button>
 
         <div className="hidden md:flex items-center gap-8">
           {links.map((l) => (
@@ -159,6 +148,9 @@ function HeroSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
         <div className="flex-1 text-center lg:text-left">
+          <div className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0F2A3D] border border-[#1A3D52] text-xs font-medium text-[#AEEBE1] mb-6">
+            ISEF 2025 Governorate Finalist · Nile University 20th UGRF
+          </div>
           <h1 className="hero-title text-4xl sm:text-5xl lg:text-6xl font-bold text-[#E6FAF6] leading-tight tracking-tight">
             Smarter Scans.
             <br />
@@ -204,7 +196,7 @@ function ProblemSection() {
       icon: Zap,
       title: "The Solution",
       description:
-        "Moving away from computationally heavy models to a lightweight EfficientNet-B0 architecture for practical, real-world deployment.",
+        "Using a lightweight vision model built to run quickly on standard devices for practical, real-world screening.",
     },
   ];
 
@@ -266,9 +258,9 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
 function MethodsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const bullets = [
-    "Built with Python and PyTorch.",
-    "Uses an EfficientNet-B0 CNN pretrained on ImageNet, fine-tuned on a custom dataset.",
-    "Pipeline includes transfer learning with heavy data augmentation (flips, rotation, Gaussian noise) and a Streamlit web dashboard for instant classification.",
+    "Trained on 3,400 balanced eye images across Normal, Cataract, Blepharitis, and Conjunctivitis.",
+    "Uses a lightweight deep-learning vision model tuned with image augmentations (flips, rotation, and lighting variations) for real-world screening.",
+    "Paired with an interactive web dashboard and photo quality guidance for instant preliminary classification.",
   ];
 
   useEffect(() => {
@@ -353,10 +345,10 @@ function MethodsSection() {
 function ResultsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const stats = [
-    { value: "90-95%", label: "External Test Accuracy" },
+    { value: "85%", label: "External Test Accuracy" },
     { value: "3,400", label: "Training Images" },
     { value: "280", label: "Unseen Test Images" },
-    { value: "86-90%", label: "Confidence Scores" },
+    { value: "4 Classes", label: "Eye Conditions" },
   ];
 
   useEffect(() => {
@@ -391,9 +383,9 @@ function ResultsSection() {
           ))}
         </div>
         <p className="results-note mt-10 text-center text-[#8BA3B5] max-w-3xl mx-auto leading-relaxed">
-          Testing analysis showed zero misclassifications in the confusion matrix
-          and consistently high precision, recall, and F1-score across all 4
-          classes.
+          Validation across unseen test images showed balanced precision and
+          recall across all 4 classes — Normal, Cataract, Blepharitis, and
+          Conjunctivitis — supported by photo guidance for consistent captures.
         </p>
       </div>
     </section>
@@ -516,8 +508,9 @@ function TeamSection() {
               References
             </h3>
             <p className="text-[#8BA3B5] leading-relaxed">
-              Built utilizing: EfficientNet, PyTorch, timm library,
-              Albumentations, Streamlit, Kaggle &amp; Roboflow datasets.
+              Built using public eye-imaging datasets from Kaggle &amp; Roboflow,
+              lightweight computer-vision modeling, and an interactive web
+              screening interface.
             </p>
           </div>
         </div>

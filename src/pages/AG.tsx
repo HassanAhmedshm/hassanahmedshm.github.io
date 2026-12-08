@@ -51,9 +51,13 @@ function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
-          <a href="#" className="text-[#F5F5F5] font-semibold text-xl tracking-tight">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="text-[#F5F5F5] font-semibold text-xl tracking-tight"
+          >
             AG
-          </a>
+          </button>
 
           {/* Desktop links */}
           <div className="hidden md:flex items-center gap-8">
@@ -155,27 +159,28 @@ function HeroSection() {
 
           {/* Actions */}
           <div className="hero-actions mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href="#beta"
+            <button
+              type="button"
+              onClick={() => document.getElementById('beta')?.scrollIntoView({ behavior: 'smooth' })}
               className="bg-[#FFFFFF] text-[#000000] hover:bg-[#E0E0E0] transition-colors text-sm font-normal px-6 py-2.5 rounded-md inline-flex items-center gap-2"
             >
               Apply for Beta
               <ChevronRight size={16} />
-            </a>
+            </button>
           </div>
         </div>
 
         {/* Simple Mode UI Mockup */}
         <div className="hero-mockup mt-16 max-w-2xl mx-auto">
-          <div className="border border-[#404040] bg-[#121212] rounded-md overflow-hidden">
+          <div className="border border-[#525252] bg-[#121212] rounded-md overflow-hidden">
             {/* Top bar */}
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#2A2A2A]">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#525252]">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#404040]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#404040]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#404040]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#525252]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#525252]" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#525252]" />
               </div>
-              <span className="text-xs text-[#666666] font-normal">
+              <span className="text-xs text-[#B3B3B3] font-normal">
                 AG — Simple Mode
               </span>
               <div className="w-16" />
@@ -184,11 +189,11 @@ function HeroSection() {
             {/* Chat area */}
             <div className="px-6 py-12 flex flex-col items-center justify-center min-h-[180px]">
               <div className="flex items-start gap-3 w-full max-w-lg">
-                <div className="w-7 h-7 rounded bg-[#1A1A1A] border border-[#2A2A2A] flex items-center justify-center shrink-0">
-                  <Zap size={14} className="text-[#9E9E9E]" />
+                <div className="w-7 h-7 rounded bg-[#1A1A1A] border border-[#525252] flex items-center justify-center shrink-0">
+                  <Zap size={14} className="text-[#B3B3B3]" />
                 </div>
-                <div className="bg-[#1A1A1A] border border-[#2A2A2A] rounded-md px-4 py-3 max-w-sm">
-                  <p className="text-sm text-[#9E9E9E] font-normal">
+                <div className="bg-[#1A1A1A] border border-[#525252] rounded-md px-4 py-3 max-w-sm">
+                  <p className="text-sm text-[#B3B3B3] font-normal">
                     Hello! I&apos;m AG. I can see your screen and help you with
                     anything. What would you like to do?
                   </p>
@@ -197,14 +202,14 @@ function HeroSection() {
             </div>
 
             {/* Bottom input bar */}
-            <div className="px-4 py-3 border-t border-[#2A2A2A]">
-              <div className="flex items-center gap-2 bg-[#0A0A0A] border border-[#2A2A2A] rounded-md px-3 py-2">
-                <Camera size={16} className="text-[#666666] shrink-0" />
-                <Paperclip size={16} className="text-[#666666] shrink-0" />
-                <span className="text-sm text-[#666666] font-normal flex-1">
+            <div className="px-4 py-3 border-t border-[#525252]">
+              <div className="flex items-center gap-2 bg-[#0A0A0A] border border-[#525252] rounded-md px-3 py-2">
+                <Camera size={16} className="text-[#B3B3B3] shrink-0" />
+                <Paperclip size={16} className="text-[#B3B3B3] shrink-0" />
+                <span className="text-sm text-[#B3B3B3] font-normal flex-1">
                   Ask AG anything...
                 </span>
-                <Send size={16} className="text-[#666666] shrink-0" />
+                <Send size={16} className="text-[#B3B3B3] shrink-0" />
               </div>
             </div>
           </div>

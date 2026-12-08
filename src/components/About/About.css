@@ -153,6 +153,7 @@
     display: flex;
     align-items: center;
     padding: var(--space-12) var(--space-6);
+    overflow-x: hidden;
   }
 
   .about-grid {

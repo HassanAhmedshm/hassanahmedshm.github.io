@@ -95,40 +95,37 @@ const About = ({ reducedMotion = false }: AboutProps) => {
     });
 
     mm.add('(max-width: 767px)', () => {
-      // Mobile has no visible center line, so the same idea translates to:
-      // image reveals first from above its own center, then text reveals
-      // rising upward — together reading like a divider drawing + opening.
-      gsap.set(line, { scaleY: 0, transformOrigin: 'center center' });
-      gsap.set(image, { y: 60, opacity: 0 });
-      gsap.set(text, { y: 60, opacity: 0 });
+      gsap.set(line, { scaleY: 0, transformOrigin: 'top center' });
+      gsap.set(image, { x: 72, y: 0, opacity: 0 });
+      gsap.set(text, { x: -72, y: 0, opacity: 0 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 90%',
+          start: 'top 82%',
           toggleActions: 'play none none none',
         },
       });
 
       tl.to(line, {
         scaleY: 1,
-        duration: 0.9,
+        duration: 0.42,
         ease: 'expo.out',
-      }, 0);
+      });
 
       tl.to(image, {
-        y: 0,
+        x: 0,
         opacity: 1,
-        duration: 1,
+        duration: 0.46,
         ease: 'power3.out',
-      }, 0.7);
+      }, '+=0.1');
 
       tl.to(text, {
-        y: 0,
+        x: 0,
         opacity: 1,
-        duration: 1,
+        duration: 0.46,
         ease: 'power4.out',
-      }, 0.85);
+      }, '-=0.3');
 
       if (tl.scrollTrigger) {
         registerInstance(tl.scrollTrigger);
@@ -156,7 +153,7 @@ const About = ({ reducedMotion = false }: AboutProps) => {
           <div className="about-content-inner" ref={textRef}>
             <h2 className="about-title">About Me</h2>
             <p className="about-text">
-              Hey. I'm Hassan, a 17-year-old developer from Egypt. I build anything from full websites to mobile and desktop applications.
+              Hey. I'm Hassan, a developer from Egypt. I build anything from full websites to mobile and desktop applications.
             </p>
             <p className="about-text">
               Look with me into the future, I see a journey that has just started with AI accelerating every step of it and with CREATIVITY and SPEED we find GREATNESS

@@ -66,7 +66,7 @@ export default function DataVisualization({ results }: DataVisualizationProps) {
                   borderRadius: '8px',
                   color: '#fff',
                 }}
-                formatter={(value: number) => [`${formatValue(value)} MT`, 'Energy']}
+                formatter={(value) => [`${formatValue(Number(value ?? 0))} MT`, 'Energy']}
               />
               <Bar dataKey="value" radius={[8, 8, 0, 0]}>
                 {energyComparisons.map((entry, index) => (
@@ -129,7 +129,7 @@ export default function DataVisualization({ results }: DataVisualizationProps) {
                   borderRadius: '8px',
                   color: '#fff',
                 }}
-                formatter={(value: number) => [`${value.toFixed(2)} km`, 'Radius']}
+                formatter={(value) => [`${Number(value ?? 0).toFixed(2)} km`, 'Radius']}
               />
             </PieChart>
           </ResponsiveContainer>

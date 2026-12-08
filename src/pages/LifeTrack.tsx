@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Zap, Activity, Brain, Smartphone, CheckCircle2, ArrowRight, Mail, Sparkles, Copy, Check, Shield, TrendingUp, Clock } from 'lucide-react';
+import { LifeTrackPhoneReplica } from '../components/LifeTrack/LifeTrackPhoneReplica';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -227,8 +228,6 @@ export default function App() {
     solutionLeft: useRef(null),
     progressSection: useRef(null),
     phoneContainer: useRef(null),
-    phoneCard: useRef(null),
-    phoneSection: useRef(null),
     featuresTitle: useRef(null),
     featuresContainer: useRef(null),
     beta: useRef(null),
@@ -256,7 +255,7 @@ export default function App() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       const { nav, hero, heroOuter, heroContent, heroUnderline, scrollIndicator, scrollDot,
-        solutionLeft, phoneContainer, phoneCard, featuresTitle, featuresContainer,
+        solutionLeft, phoneContainer, featuresTitle, featuresContainer,
         beta, betaLeft, betaRight, footerLogo } = refs;
 
       if (nav.current) {
@@ -384,50 +383,6 @@ export default function App() {
         );
       }
 
-      if (phoneCard.current) {
-        gsap.to(phoneCard.current, {
-          y: -12,
-          duration: 2,
-          yoyo: true,
-          repeat: -1,
-          ease: 'sine.inOut',
-        });
-      }
-
-      const circles = document.querySelectorAll('[data-progress-ring]');
-      circles.forEach((circle, i) => {
-        const pct = parseFloat(circle.getAttribute('data-pct')) / 100;
-        const c = 2 * Math.PI * 40;
-        gsap.to(circle, {
-          strokeDashoffset: c * (1 - pct),
-          scrollTrigger: {
-            trigger: refs.phoneSection.current,
-            start: 'top 70%',
-            toggleActions: 'play none none none',
-          },
-          duration: 1.2,
-          delay: 0.4 + i * 0.15,
-          ease: 'power2.out',
-        });
-      });
-
-      document.querySelectorAll('[data-check-item]').forEach((item, i) => {
-        gsap.fromTo(item,
-          { scale: 0.8 },
-          {
-            scale: 1,
-            scrollTrigger: {
-              trigger: refs.phoneSection.current,
-              start: 'top 70%',
-              toggleActions: 'play none none none',
-            },
-            delay: 0.8 + i * 0.1,
-            duration: 0.4,
-            ease: 'back.out(1.7)',
-          }
-        );
-      });
-
       if (featuresTitle.current) {
         gsap.fromTo(featuresTitle.current,
           { opacity: 0, y: 20 },
@@ -531,34 +486,10 @@ export default function App() {
     return () => ctx.revert();
   }, []);
 
-  const handlePhoneMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    gsap.to(refs.phoneCard.current, {
-      rotateX: (y * 20) - 10,
-      rotateY: (x * -20) + 10,
-      duration: 0.4,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
-  };
-
-  const handlePhoneMouseLeave = () => {
-    gsap.to(refs.phoneCard.current, {
-      rotateX: 0,
-      rotateY: 0,
-      duration: 0.4,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
-  };
-
   return (
     <div className="min-h-screen text-white font-['Inter'] selection:bg-[#FF7A00] selection:text-white" style={{ backgroundColor: COLORS.bg, overflowX: 'hidden' }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: ${COLORS.bg}; }
@@ -584,7 +515,16 @@ export default function App() {
               <div data-nav-logo style={{ color: COLORS.primary }}><Zap size={22} fill="#FF7A00" /></div>
               <span className="text-xl sm:text-2xl font-bold font-['Poppins'] tracking-tight">Lifetrack AI</span>
             </div>
-            <MagneticButton onClick={scrollToBeta} variant="primary" className="rounded-full text-sm">Join Beta</MagneticButton>
+            <div className="flex items-center gap-3">
+              <a
+                href="#/"
+                className="text-sm font-medium px-3 py-2 rounded-full transition-colors hover:text-white"
+                style={{ color: COLORS.secondaryText, border: `1px solid ${COLORS.border}` }}
+              >
+                Back to Portfolio
+              </a>
+              <MagneticButton onClick={scrollToBeta} variant="primary" className="rounded-full text-sm">Join Beta</MagneticButton>
+            </div>
           </div>
         </div>
       </nav>
@@ -685,63 +625,9 @@ export default function App() {
             <div
               ref={refs.phoneContainer}
               style={{ perspective: 1200 }}
-              className="relative max-w-sm mx-auto"
+              className="relative w-full max-w-md mx-auto"
             >
-              <div
-                ref={refs.phoneCard}
-                className="relative rounded-[2rem] overflow-hidden p-6"
-                style={{ backgroundColor: COLORS.surface, border: `1px solid ${COLORS.border}`, boxShadow: '0 40px 80px -15px rgba(0,0,0,0.6)' }}
-                onMouseMove={handlePhoneMouseMove}
-                onMouseLeave={handlePhoneMouseLeave}
-              >
-                <div className="absolute inset-0 opacity-30" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,122,0,0.4), transparent 60%)' }} />
-
-                <div ref={refs.phoneSection} className="relative z-10">
-                  <div className="flex justify-between items-center mb-8">
-                    <span className="text-xs font-medium" style={{ color: COLORS.microcopy }}>9:41</span>
-                    <div className="flex gap-1.5"><div className="w-4 h-2 rounded-sm bg-white" /><div className="w-1 h-2 rounded-sm bg-white" /></div>
-                  </div>
-
-                  <div className="mb-8">
-                    <p className="text-xs font-medium mb-1.5" style={{ color: COLORS.microcopy }}>GOOD MORNING</p>
-                    <h3 className="text-xl font-bold font-['Poppins']">Today's Progress</h3>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4 mb-6">
-                    {[{ label: 'Habit', pct: 75, color: '#FF7A00' }, { label: 'Sleep', pct: 90, color: '#FFB02E' }, { label: 'Exercise', pct: 60, color: '#FF7A00' }].map((ring, i) => {
-                      const circumference = 2 * Math.PI * 40;
-                      return (
-                        <div key={i} className="flex flex-col items-center">
-                          <div className="relative w-16 h-16">
-                            <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                              <circle cx="50" cy="50" r="40" fill="none" stroke={COLORS.border} strokeWidth="8" />
-                              <circle cx="50" cy="50" r="40" fill="none" stroke={ring.color} strokeWidth="8" strokeLinecap="round"
-                                strokeDasharray={circumference} strokeDashoffset={circumference}
-                                data-progress-ring data-pct={ring.pct} />
-                            </svg>
-                            <div className="absolute inset-0 flex items-center justify-center"><span className="text-xs font-bold">{ring.pct}%</span></div>
-                          </div>
-                          <span className="text-xs mt-2 font-medium" style={{ color: COLORS.secondaryText }}>{ring.label}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="rounded-xl p-4" style={{ backgroundColor: COLORS.border }}>
-                    <p className="text-xs font-medium mb-3" style={{ color: COLORS.microcopy }}>TODAY'S CHECKLIST</p>
-                    <div className="space-y-3">
-                      {[{ text: 'Morning Workout', done: true }, { text: 'Meditation - 10 min', done: true }, { text: 'Drink 2L Water', done: false }, { text: 'Read 30 pages', done: false }].map((t, i) => (
-                        <div key={i} className="flex items-center gap-3">
-                          <div data-check-item className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0" style={{ border: t.done ? 'none' : `2px solid ${COLORS.border}`, backgroundColor: t.done ? COLORS.primary : 'transparent' }}>
-                            {t.done && <CheckCircle2 size={14} color="#FFF" />}
-                          </div>
-                          <span className="text-sm" style={{ color: t.done ? COLORS.secondaryText : '#FFFFFF', textDecoration: t.done ? 'line-through' : 'none' }}>{t.text}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <LifeTrackPhoneReplica />
             </div>
           </div>
         </div>

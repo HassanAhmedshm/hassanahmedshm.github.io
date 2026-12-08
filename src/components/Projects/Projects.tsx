@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactElement,
+} from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CustomCursor from "./CustomCursor";
@@ -19,40 +26,118 @@ interface Project {
   metrics: string[];
 }
 
-const projects: Project[] = [
+interface ProjectGroup {
+  id: string;
+  number: string;
+  label: string;
+  items: Project[];
+}
+
+const projectGroups: ProjectGroup[] = [
   {
-    id: 1,
-    title: "AstroV",
-    brief: "Near-Earth asteroid tracking and impact simulation platform.",
-    image: "/images/astrov_longg.png",
-    link: "/astrov",
-    metrics: ["2,000+ asteroids", "Real-time tracking", "3D visualization"],
+    id: "mobile-suite",
+    number: "01",
+    label: "Mobile Suite",
+    items: [
+      {
+        id: 1,
+        title: "LifeTrack AI",
+        brief: "Offline-first Android health & habit-tracking app with an AI personal coach.",
+        image: "/lifetrack-logo.svg",
+        fit: "contain",
+        scrim: false,
+        link: "/lifetrack",
+        metrics: ["Android app", "AI life coach", "Offline-first"],
+      },
+      {
+        id: 2,
+        title: "نور · Noor",
+        brief: "Offline-first, ad-free Android Quran reader with colored Tajweed, audio recitations, and tafseer.",
+        image: "/images/projects/noor.webp",
+        link: "https://github.com/HassanAhmedshm/case-studies/tree/main/noor",
+        metrics: ["Android app", "Colored Tajweed", "Offline-first"],
+      },
+      {
+        id: 3,
+        title: "Minimalist: Reader",
+        brief: "Lightweight, ad-free Android document reader for PDF, Office suites, e-books, and code.",
+        image: "/images/projects/minimalist-reader.webp",
+        link: "https://github.com/HassanAhmedshm/case-studies/tree/main/minimalist-reader",
+        metrics: ["Android app", "Multi-format", "Zero ads"],
+      },
+      {
+        id: 4,
+        title: "Muslim Hub",
+        brief: "Offline-first Android Islamic companion with prayer times, Qiblah compass, Azkar, Hadith, and widgets.",
+        image: "/images/projects/muslim-hub.webp",
+        link: "https://github.com/HassanAhmedshm/case-studies/tree/main/muslim-hub",
+        metrics: ["Android app", "Prayer times", "Widgets"],
+      },
+    ],
   },
   {
-    id: 2,
-    title: "AG (Autonomous Agent)",
-    brief: "Python-based autonomous agent for developer workflow automation.",
-    image: "/ag-cover.png",
-    link: "/ag",
-    metrics: ["50x retry", "Multi-provider", "Local-first"],
+    id: "freelance",
+    number: "02",
+    label: "Freelance",
+    items: [
+      {
+        id: 5,
+        title: "4G Phone Store",
+        brief: "Live online storefront and admin dashboard for an Egyptian phone store with WhatsApp ordering.",
+        image: "/images/projects/4g-store.webp",
+        link: "https://www.4g-phone.com",
+        metrics: ["Live", "Storefront", "Admin"],
+      },
+      {
+        id: 6,
+        title: "Systemy",
+        brief: "Offline-first, bilingual (Arabic & English) shop-management web app for small Egyptian shops.",
+        image: "/images/projects/systemy.webp",
+        link: "https://github.com/HassanAhmedshm/case-studies/tree/main/systemy",
+        metrics: ["Pre-launch", "Web app", "Bilingual"],
+      },
+      {
+        id: 7,
+        title: "NAVA",
+        brief: "Bilingual (Arabic & English) fashion storefront and owner admin dashboard.",
+        image: "/images/projects/nava.webp",
+        link: "https://github.com/HassanAhmedshm/case-studies/tree/main/nava",
+        metrics: ["In development", "Storefront", "Bilingual"],
+      },
+    ],
   },
   {
-    id: 3,
-    title: "Optiscan AI",
-    brief: "Mobile CV app for early ocular disease detection.",
-    image: "/optiscan_logo.png",
-    link: "/optiscan",
-    metrics: ["93% accuracy", "3,400 images", "4 disease classes"],
-  },
-  {
-    id: 4,
-    title: "LifeTrack AI",
-    brief: "Health dashboard with AI life coach and data visualization.",
-    image: "/lifetrack-logo.svg",
-    fit: "contain",
-    scrim: false,
-    link: "/lifetrack",
-    metrics: ["AI coaching", "Habit tracking", "Smart insights"],
+    id: "projects",
+    number: "03",
+    label: "Projects",
+    items: [
+      {
+        id: 8,
+        title: "AstroV",
+        brief: "Near-Earth asteroid tracking and impact simulation platform for NASA Space Apps 2025.",
+        image: "/images/projects/astrov.webp",
+        link: "/astrov",
+        metrics: ["NASA Space Apps", "3D simulation", "Interactive"],
+      },
+      {
+        id: 9,
+        title: "Optiscan AI",
+        brief: "Eye disease screening app detecting 4 conditions at 85% accuracy with photo guidance.",
+        image: "/images/projects/optiscan.webp",
+        link: "/optiscan",
+        metrics: ["85% accuracy", "4 eye conditions", "ISEF Finalist"],
+      },
+      {
+        id: 10,
+        title: "AG (Autonomous Agent)",
+        brief: "Desktop automation tool letting AI models control mouse, keyboard, web search, and terminal tasks.",
+        image: "/ag-cover.png",
+        fit: "contain",
+        scrim: false,
+        link: "/ag",
+        metrics: ["Python", "AI automation", "Local-first"],
+      },
+    ],
   },
 ];
 
@@ -80,6 +165,11 @@ interface LetterState {
   targetY: number;
   targetScale: number;
   ready: boolean;
+}
+
+interface CardLayout {
+  el: HTMLElement;
+  baseCenterX: number;
 }
 
 const LETTERS_PER_LINE = 12;
@@ -150,39 +240,55 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
     };
   }, []);
 
-  // Mobile entrance animations
+  useEffect(() => {
+    if (isMobile || reducedMotion) {
+      setHoveredProject(null);
+      document.body.style.cursor = "auto";
+    }
+  }, [isMobile, reducedMotion]);
+
+  // Mobile entrance animations — 3 columns slide in cleanly (left / up / right)
   useEffect(() => {
     if (reducedMotion || !isMobile || !mobileCardsRef.current) return;
-    const cards = Array.from(
-      mobileCardsRef.current.querySelectorAll<HTMLElement>(".mobile-card"),
+    const groups = Array.from(
+      mobileCardsRef.current.querySelectorAll<HTMLElement>(".mobile-group"),
     );
-    if (cards.length === 0) return;
+    if (groups.length === 0) return;
 
-    cards.forEach((card, index) => {
-      const fromX = index % 2 === 0 ? "-100%" : "100%";
-      gsap.from(card, {
-        x: fromX,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power4.out",
-        scrollTrigger: {
-          trigger: card,
-          start: "top 90%",
-          toggleActions: "play none none none",
-        },
+    const triggers: ScrollTrigger[] = [];
+    groups.forEach((group, colIdx) => {
+      const cards = Array.from(group.querySelectorAll<HTMLElement>(".mobile-card"));
+      cards.forEach((card, cardIdx) => {
+        const fromVars: gsap.TweenVars =
+          colIdx === 0
+            ? { x: -44, y: 0 }
+            : colIdx === 1
+              ? { x: 0, y: 40 }
+              : { x: 44, y: 0 };
+        const tween = gsap.from(card, {
+          ...fromVars,
+          opacity: 0,
+          duration: 0.65,
+          delay: Math.min(cardIdx * 0.08, 0.24),
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 92%",
+            toggleActions: "play none none none",
+          },
+        });
+        if (tween.scrollTrigger) {
+          triggers.push(tween.scrollTrigger);
+        }
       });
     });
 
     return () => {
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.vars.trigger && cards.includes(st.vars.trigger as HTMLElement)) {
-          st.kill();
-        }
-      });
+      triggers.forEach((st) => st.kill(true));
     };
   }, [isMobile, reducedMotion]);
 
-  // Desktop showcase: letters + horizontal cards (no Three.js — pure math projection)
+  // Desktop showcase: letters + 3 horizontal card rows (zero per-frame layout reads, idle offscreen)
   useEffect(() => {
     if (reducedMotion || isMobile) return;
     if (
@@ -196,9 +302,11 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
 
     let isActive = true;
     let animationFrameId = 0;
+    let initFrameId = 0;
     let currentXPosition = 0;
     let moveDistance = window.innerWidth * 2.5;
     let scrollProgress = 0;
+    let cardLayouts: CardLayout[] = [];
 
     const gridCanvas = gridCanvasRef.current;
     const gridCtx = gridCanvas.getContext("2d");
@@ -230,13 +338,16 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
       const rows = Math.ceil(h / spacing) + 1;
       const cols = Math.ceil(w / spacing) + 15;
       const offset = (progress * spacing * 10) % spacing;
+      gridCtx.beginPath();
       for (let y = 0; y < rows; y++) {
+        const py = y * spacing;
         for (let x = 0; x < cols; x++) {
-          gridCtx.beginPath();
-          gridCtx.arc(x * spacing - offset, y * spacing, 1, 0, Math.PI * 2);
-          gridCtx.fill();
+          const px = x * spacing - offset;
+          gridCtx.moveTo(px + 1, py);
+          gridCtx.arc(px, py, 1, 0, Math.PI * 2);
         }
       }
+      gridCtx.fill();
     };
 
     // --- Letters: create DOM nodes with positions already applied (no top-left flash) ---
@@ -291,16 +402,25 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
       }
     };
 
-    const updateLetterElements = (): void => {
+    const updateLetterElements = (): number => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const fade = Math.min(200, w * 0.13);
       const baseOp = 0.75;
+      let maxDelta = 0;
 
       for (const letter of letters) {
         const dx = letter.targetX - letter.currentX;
+        const dy = letter.targetY - letter.currentY;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
         // Snap on wrap-around so letters don't slide across the whole screen
-        if (Math.abs(dx) > w * 0.5) {
+        if (absDx > w * 0.5) {
+          letter.currentX = letter.targetX;
+          letter.currentY = letter.targetY;
+          letter.currentScale = letter.targetScale;
+        } else if (absDx <= 0.2 && absDy <= 0.2) {
           letter.currentX = letter.targetX;
           letter.currentY = letter.targetY;
           letter.currentScale = letter.targetScale;
@@ -311,6 +431,11 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
             letter.currentScale,
             letter.targetScale,
             0.12,
+          );
+          maxDelta = Math.max(
+            maxDelta,
+            Math.abs(letter.targetX - letter.currentX),
+            Math.abs(letter.targetY - letter.currentY),
           );
         }
 
@@ -332,26 +457,87 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
         letter.el.style.opacity = off ? "0" : String(op);
         letter.el.style.transform = `translate3d(${letter.currentX}px, ${letter.currentY}px, 0) translate(-50%, -50%) scale(${letter.currentScale})`;
       }
+
+      return maxDelta;
     };
 
-    // --- Cards ---
-    const measureMoveDistance = (): number => {
+    // --- Cards: measure un-transformed X centers once on mount/resize ---
+    const measureLayout = (): number => {
       const container = cardsContainerRef.current;
       if (!container) return window.innerWidth * 2.5;
-      const cards = container.querySelectorAll<HTMLElement>(".showcase-card");
-      const last = cards[cards.length - 1];
-      if (!last) return window.innerWidth * 2.5;
+
+      const savedX = currentXPosition;
+      const vwHalf = window.innerWidth / 2;
       gsap.set(container, { x: 0 });
-      const rect = last.getBoundingClientRect();
-      const dist = rect.left + rect.width / 2 - window.innerWidth / 2;
-      gsap.set(container, { x: -dist * scrollProgress });
-      return Math.max(dist, window.innerWidth * 1.5);
+
+      const rows = Array.from(container.querySelectorAll<HTMLElement>(".cards-row"));
+      const nextLayouts: CardLayout[] = [];
+      let maxDist = 0;
+
+      rows.forEach((row) => {
+        const rowCards = Array.from(row.querySelectorAll<HTMLElement>(".showcase-card"));
+        rowCards.forEach((card) => {
+          const prevTransform = card.style.transform;
+          card.style.transform = "none";
+          const rect = card.getBoundingClientRect();
+          card.style.transform = prevTransform;
+          const baseCenterX = rect.left + rect.width / 2;
+          nextLayouts.push({ el: card, baseCenterX });
+        });
+        const lastCard = nextLayouts[nextLayouts.length - 1];
+        if (rowCards.length > 0 && lastCard) {
+          maxDist = Math.max(maxDist, lastCard.baseCenterX - vwHalf);
+        }
+      });
+
+      cardLayouts = nextLayouts;
+      gsap.set(container, { x: savedX });
+      return Math.max(maxDist, window.innerWidth * 1.5);
+    };
+
+    const updateCards = (): number => {
+      const container = cardsContainerRef.current;
+      if (!container) return 0;
+
+      const targetX = -moveDistance * scrollProgress;
+      const deltaX = Math.abs(targetX - currentXPosition);
+      currentXPosition =
+        deltaX <= 0.2 ? targetX : lerp(currentXPosition, targetX, 0.1);
+      gsap.set(container, { x: currentXPosition });
+
+      const vwHalf = window.innerWidth / 2 || 1;
+      for (let i = 0; i < cardLayouts.length; i++) {
+        const card = cardLayouts[i];
+        const cardCenter = card.baseCenterX + currentXPosition;
+        const distNorm = (cardCenter - vwHalf) / vwHalf;
+        const clamped = Math.max(-1.2, Math.min(1.2, distNorm));
+        card.el.style.transform = `rotateY(${-clamped * 8}deg) translateZ(${-Math.abs(clamped) * 40}px)`;
+      }
+
+      return Math.abs(targetX - currentXPosition);
+    };
+
+    const animate = (): void => {
+      animationFrameId = 0;
+      if (!isActive) return;
+      updateLetterTargets(scrollProgress);
+      const letterDelta = updateLetterElements();
+      const cardDelta = updateCards();
+
+      if (cardDelta > 0.2 || letterDelta > 0.2) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
+    };
+
+    const scheduleRaf = (): void => {
+      if (!isActive || animationFrameId !== 0) return;
+      animationFrameId = requestAnimationFrame(animate);
     };
 
     const st = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top top",
-      end: "+=600%",
+      end: "+=450%",
       pin: true,
       pinSpacing: true,
       scrub: 1,
@@ -359,57 +545,48 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
         scrollProgress = self.progress;
         updateLetterTargets(self.progress);
         drawGrid(self.progress);
+        scheduleRaf();
+      },
+      onToggle: (self) => {
+        if (self.isActive) {
+          scheduleRaf();
+        }
       },
     });
     registerInstance(st);
 
-    requestAnimationFrame(() => {
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && sectionRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            scheduleRaf();
+          }
+        },
+        { threshold: 0 },
+      );
+      observer.observe(sectionRef.current);
+    }
+
+    initFrameId = requestAnimationFrame(() => {
       if (!isActive) return;
-      moveDistance = measureMoveDistance();
-      ScrollTrigger.refresh();
-    });
-
-    const updateCards = (): void => {
-      const targetX = -moveDistance * scrollProgress;
-      currentXPosition = lerp(currentXPosition, targetX, 0.1);
-      if (!cardsContainerRef.current) return;
-      gsap.set(cardsContainerRef.current, { x: currentXPosition });
-
-      const cards =
-        cardsContainerRef.current.querySelectorAll<HTMLElement>(".showcase-card");
-      cards.forEach((card) => {
-        const rect = card.getBoundingClientRect();
-        const cardCenter = rect.left + rect.width / 2;
-        const distNorm =
-          (cardCenter - window.innerWidth / 2) / (window.innerWidth / 2);
-        const clamped = Math.max(-1.2, Math.min(1.2, distNorm));
-        card.style.transform = `rotateY(${-clamped * 8}deg) translateZ(${-Math.abs(clamped) * 40}px)`;
-        card.style.transformStyle = "preserve-3d";
-      });
-    };
-
-    const animate = (): void => {
-      if (!isActive) return;
-      // Keep targets in sync even if ScrollTrigger onUpdate is quiet
-      updateLetterTargets(scrollProgress);
-      updateLetterElements();
+      moveDistance = measureLayout();
       updateCards();
-      animationFrameId = requestAnimationFrame(animate);
-    };
+      ScrollTrigger.refresh();
+      scheduleRaf();
+    });
 
     drawGrid(0);
     updateLetterTargets(0);
     updateLetterElements();
-    animate();
+    scheduleRaf();
 
     const handleResize = (): void => {
       resizeGridCanvas();
       drawGrid(scrollProgress);
-      moveDistance = measureMoveDistance();
+      moveDistance = measureLayout();
       currentXPosition = -moveDistance * scrollProgress;
-      if (cardsContainerRef.current) {
-        gsap.set(cardsContainerRef.current, { x: currentXPosition });
-      }
+      updateCards();
       // Snap letters to new projection on resize (no long lerp from old coords)
       updateLetterTargets(scrollProgress);
       for (const letter of letters) {
@@ -418,13 +595,20 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
         letter.currentScale = letter.targetScale;
       }
       updateLetterElements();
+      scheduleRaf();
     };
     window.addEventListener("resize", handleResize);
 
     return () => {
       isActive = false;
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(initFrameId);
+      if (animationFrameId !== 0) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+      observer?.disconnect();
       window.removeEventListener("resize", handleResize);
+      st.kill(true);
       if (sectionRef.current) {
         gsap.set(sectionRef.current, { opacity: 1, clearProps: "opacity" });
       }
@@ -448,6 +632,9 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
       },
     });
     registerInstance(fadeOnVerticalTrigger);
+    return () => {
+      fadeOnVerticalTrigger.kill();
+    };
   }, [isMobile, reducedMotion, registerInstance]);
 
   const handleMouseEnter = (
@@ -479,6 +666,11 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
     if (link.startsWith("/")) {
       e.preventDefault();
       window.location.hash = link;
+      return;
+    }
+    if (link.startsWith("http://") || link.startsWith("https://")) {
+      e.preventDefault();
+      window.open(link, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -506,9 +698,7 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
       aria-label={`View project: ${project.title}`}
     >
       <div
-        className={
-          variant === "mobile" ? "mobile-card-visual" : "static-card-visual"
-        }
+        className={`${variant === "mobile" ? "mobile-card-visual" : "static-card-visual"}${project.scrim === false ? " project-card-visual--contain" : ""}`}
       >
         {failedImages.has(project.id) ? (
           <div className="mobile-card-fallback">
@@ -531,8 +721,10 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
         className={variant === "mobile" ? "mobile-card-body" : "static-card-body"}
       >
         <div className="mobile-card-header">
-          <span className="mobile-card-number">0{project.id}</span>
-          <h3 className="mobile-card-title">{project.title}</h3>
+          <span className="mobile-card-number">
+            {String(project.id).padStart(2, "0")}
+          </span>
+          <h4 className="mobile-card-title">{project.title}</h4>
         </div>
         <p className="mobile-card-brief">{project.brief}</p>
         <div className="mobile-card-footer">
@@ -563,9 +755,12 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
     </div>
   );
 
+  let view: ReactElement;
+
   if (isMobile) {
-    return (
+    view = (
       <section
+        key="mobile"
         className="projects mobile-projects"
         id="projects"
         ref={sectionRef}
@@ -578,17 +773,26 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
           </p>
         </div>
         <div className="mobile-cards" ref={mobileCardsRef}>
-          {projects.map((project, index) =>
-            renderProjectCard(project, index, "mobile"),
-          )}
+          {projectGroups.map((group) => (
+            <div key={group.id} className="project-group mobile-group">
+              <div className="project-group-header">
+                <span className="project-group-number">{group.number}</span>
+                <h3 className="project-group-title">{group.label}</h3>
+              </div>
+              <div className="mobile-group-cards">
+                {group.items.map((project, index) =>
+                  renderProjectCard(project, index, "mobile"),
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     );
-  }
-
-  if (reducedMotion) {
-    return (
+  } else if (reducedMotion) {
+    view = (
       <section
+        key="static"
         className="projects static-projects"
         id="projects"
         ref={sectionRef}
@@ -600,91 +804,120 @@ const Projects = ({ reducedMotion = false }: ProjectsProps) => {
             Each project solves a real problem — click to explore
           </p>
         </div>
-        <div className="static-cards">
-          {projects.map((project, index) =>
-            renderProjectCard(project, index, "static"),
-          )}
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="showcase-work" id="projects" ref={sectionRef}>
-      <canvas id="grid-canvas" ref={gridCanvasRef} aria-hidden="true" />
-      <div className="text-container" ref={textContainerRef} aria-hidden="true" />
-
-      <p className="scroll-explore-text" aria-hidden="true">
-        Scroll to explore
-      </p>
-
-      <div className="cards-wrapper">
-        <div className="cards-container" ref={cardsContainerRef}>
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className={`showcase-card${project.scrim === false ? " showcase-card--no-scrim" : ""}`}
-              onClick={(e) => handleClick(e, project.link)}
-              onMouseEnter={(e) => handleMouseEnter(project, e)}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  handleClick(
-                    e as unknown as MouseEvent<HTMLDivElement>,
-                    project.link,
-                  );
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              aria-label={`View project: ${project.title} — ${project.brief}`}
-            >
-              <div className="card-content">
-                <div className="card-img">
-                  {failedImages.has(project.id) ? (
-                    <div className="card-img-fallback">
-                      <span className="card-img-fallback-icon" aria-hidden="true">
-                        {project.title[0]}
-                      </span>
-                      <span>{project.title}</span>
-                    </div>
-                  ) : (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      style={{ objectFit: project.fit ?? "cover" }}
-                      onError={() =>
-                        setFailedImages((prev) =>
-                          new Set(prev).add(project.id),
-                        )
-                      }
-                    />
-                  )}
-                </div>
-                <div className="card-info">
-                  <h3 className="card-title">{project.title}</h3>
-                  <p className="card-brief">{project.brief}</p>
-                  <div className="card-metrics">
-                    {project.metrics.map((metric, i) => (
-                      <span key={i} className="card-metric">
-                        {metric}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+        <div className="static-groups">
+          {projectGroups.map((group) => (
+            <div key={group.id} className="project-group static-group">
+              <div className="project-group-header">
+                <span className="project-group-number">{group.number}</span>
+                <h3 className="project-group-title">{group.label}</h3>
+              </div>
+              <div className="static-cards">
+                {group.items.map((project, index) =>
+                  renderProjectCard(project, index, "static"),
+                )}
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
+    );
+  } else {
+    view = (
+      <div key="desktop" className="showcase-pin-host">
+        <section
+          className="showcase-work"
+          id="projects"
+          ref={sectionRef}
+        >
+        <canvas id="grid-canvas" ref={gridCanvasRef} aria-hidden="true" />
+        <div className="text-container" ref={textContainerRef} aria-hidden="true" />
 
-      {hoveredProject && (
-        <CustomCursor project={hoveredProject} positionRef={cursorPosRef} />
-      )}
-    </section>
-  );
+        <p className="scroll-explore-text" aria-hidden="true">
+          Scroll to explore
+        </p>
+
+        <div className="cards-wrapper">
+          <div className="cards-container" ref={cardsContainerRef}>
+            {projectGroups.map((group) => (
+              <div key={group.id} className="cards-row">
+                <div className="cards-row-label">
+                  <span>{group.number}</span>
+                  <span>{group.label}</span>
+                </div>
+                {group.items.map((project) => (
+                  <div
+                    key={project.id}
+                    className={`showcase-card${project.scrim === false ? " showcase-card--no-scrim" : ""}`}
+                    onClick={(e) => handleClick(e, project.link)}
+                    onMouseEnter={(e) => handleMouseEnter(project, e)}
+                    onMouseMove={handleMouseMove}
+                    onMouseLeave={handleMouseLeave}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleClick(
+                          e as unknown as MouseEvent<HTMLDivElement>,
+                          project.link,
+                        );
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View project: ${project.title} — ${project.brief}`}
+                  >
+                    <div className="card-content">
+                      <div className="card-img">
+                        {failedImages.has(project.id) ? (
+                          <div className="card-img-fallback">
+                            <span
+                              className="card-img-fallback-icon"
+                              aria-hidden="true"
+                            >
+                              {project.title[0]}
+                            </span>
+                            <span>{project.title}</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            style={{ objectFit: project.fit ?? "cover" }}
+                            onError={() =>
+                              setFailedImages((prev) =>
+                                new Set(prev).add(project.id),
+                              )
+                            }
+                          />
+                        )}
+                      </div>
+                      <div className="card-info">
+                        <h3 className="card-title">{project.title}</h3>
+                        <p className="card-brief">{project.brief}</p>
+                        <div className="card-metrics">
+                          {project.metrics.map((metric, i) => (
+                            <span key={i} className="card-metric">
+                              {metric}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+          {hoveredProject && (
+            <CustomCursor project={hoveredProject} positionRef={cursorPosRef} />
+          )}
+        </section>
+      </div>
+    );
+  }
+
+  return <div className="projects-root">{view}</div>;
 };
 
 export default Projects;

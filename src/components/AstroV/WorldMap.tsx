@@ -2,32 +2,59 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Crosshair, ChevronUp, ChevronDown, Hand } from 'lucide-react';
-import { useSimulation } from '../contexts/SimulationContext';
+import {
+  useSimulation,
+  type ImpactLocation,
+  type SimulationPhase,
+} from '../contexts/SimulationContext';
 
-export default function WorldMap() {
-  const {
-    impactLocation,
-    setImpactLocation,
-    params,
-    results,
-    simulationPhase,
-  } = useSimulation();
+interface WorldMapProps {
+  impactLocation?: ImpactLocation;
+  onLocationSelect?: (lat: number, lng: number) => void;
+  affectedRadius?: number;
+  fireballRadius?: number;
+  thermalRadius?: number;
+  locationType?: 'land' | 'water';
+  onLocationTypeChange?: (type: 'land' | 'water') => void;
+  phase?: SimulationPhase;
+}
+
+export default function WorldMap({
+  impactLocation: propLocation,
+  onLocationSelect: propOnLocationSelect,
+  affectedRadius: propAffectedRadius,
+  fireballRadius: propFireballRadius,
+  thermalRadius: propThermalRadius,
+  locationType: propLocationType,
+  onLocationTypeChange,
+  phase: propPhase,
+}: WorldMapProps) {
+  const ctx = useSimulation();
+  const impactLocation = propLocation ?? ctx.impactLocation;
+  const simulationPhase = propPhase ?? ctx.simulationPhase;
 
   const [isPanelExpanded, setIsPanelExpanded] = useState(true);
   const [mapInteractionEnabled, setMapInteractionEnabled] = useState(false);
 
-  const locationType = params.locationType;
-  const affectedRadius = results?.affectedAreaRadius ?? 0;
-  const fireballRadius = results?.fireball ?? 0;
-  const thermalRadius = results?.thermalRadiation ?? 0;
+  const locationType = propLocationType ?? ctx.params.locationType ?? 'land';
+  const affectedRadius = propAffectedRadius ?? ctx.results.affectedAreaRadius / 1000;
+  const fireballRadius = propFireballRadius ?? ctx.results.fireball;
+  const thermalRadius = propThermalRadius ?? ctx.results.thermalRadiation;
 
   const handleLocationSelect = (lat: number, lng: number) => {
-    setImpactLocation({ lat, lng });
+    if (propOnLocationSelect) {
+      propOnLocationSelect(lat, lng);
+    } else {
+      ctx.handleLocationSelect(lat, lng);
+    }
   };
 
-  const handleLocationTypeChange = (_type: 'land' | 'water') => {
-    // Note: This would need setParams to be added to context if we want to update locationType
-    // For now, we'll use the params from context
+  const handleLocationTypeChange = (type: 'land' | 'water') => {
+    if (onLocationTypeChange) {
+      onLocationTypeChange(type);
+    } else {
+      ctx.setParams((prev) => ({ ...prev, locationType: type }));
+    }
   };
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,6 +62,10 @@ export default function WorldMap() {
     circles: L.Circle[];
     marker: L.Marker | null;
   }>({ circles: [], marker: null });
+  const interactionEnabledRef = useRef(mapInteractionEnabled);
+  const locationSelectRef = useRef(handleLocationSelect);
+  interactionEnabledRef.current = mapInteractionEnabled;
+  locationSelectRef.current = handleLocationSelect;
 
   // Check if mobile
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -46,9 +77,9 @@ export default function WorldMap() {
       center: [impactLocation.lat, impactLocation.lng],
       zoom: 4,
       zoomControl: true,
-      dragging: !isMobile || mapInteractionEnabled,
-      scrollWheelZoom: !isMobile || mapInteractionEnabled,
-      touchZoom: !isMobile || mapInteractionEnabled,
+      dragging: !isMobile || interactionEnabledRef.current,
+      scrollWheelZoom: !isMobile || interactionEnabledRef.current,
+      touchZoom: !isMobile || interactionEnabledRef.current,
     });
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -57,8 +88,8 @@ export default function WorldMap() {
     }).addTo(map);
 
     map.on('click', (e: L.LeafletMouseEvent) => {
-      if (!isMobile || mapInteractionEnabled) {
-        handleLocationSelect(e.latlng.lat, e.latlng.lng);
+      if (!isMobile || interactionEnabledRef.current) {
+        locationSelectRef.current(e.latlng.lat, e.latlng.lng);
       }
     });
 

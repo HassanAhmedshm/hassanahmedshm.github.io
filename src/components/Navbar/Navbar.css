@@ -42,6 +42,7 @@
 
 .navbar-center {
   display: flex;
+  align-items: center;
   gap: 1rem;
 }
 
@@ -49,6 +50,16 @@
   color: var(--text-muted);
   transition: color 0.2s;
   display: flex;
+}
+
+.navbar-text-link {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1;
 }
 
 .navbar-social:hover {
@@ -499,6 +510,18 @@
 
   .navbar.scrolled {
     padding: 0.75rem 1rem;
+  }
+
+  .navbar-center {
+    gap: 0.65rem;
+  }
+
+  .navbar-text-link {
+    font-size: 0.72rem;
+  }
+
+  .navbar-right {
+    gap: 0.5rem;
   }
 
   .navbar-contact {

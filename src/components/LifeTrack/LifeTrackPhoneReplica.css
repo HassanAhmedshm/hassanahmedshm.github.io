@@ -1,0 +1,41 @@
+.lt-phone-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+
+.lt-phone-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.lt-phone-hscroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lt-phone-hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.lt-theme-transition {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+@keyframes ltFocusPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(255, 122, 0, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 122, 0, 0);
+  }
+}
+
+.lt-focus-pulse {
+  animation: ltFocusPulse 1.1s ease-out;
+}

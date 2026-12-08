@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Flame, Mountain, Waves, Activity, Users, Wind } from 'lucide-react';
+import { type ImpactResults } from '../../utils/impactCalculator';
 import { useSimulation } from '../contexts/SimulationContext';
+
+interface ImpactResultsProps {
+  results?: ImpactResults | null;
+}
 
 const NumberCounter = ({ value, duration = 1000, formatter = (n: number) => n.toString() }: { value: number, duration?: number, formatter?: (n: number) => string }) => {
   const [count, setCount] = useState(0);
@@ -26,8 +31,9 @@ const NumberCounter = ({ value, duration = 1000, formatter = (n: number) => n.to
   return <span>{formatter(count)}</span>;
 };
 
-export default function ImpactResultsDashboard() {
-  const { results } = useSimulation();
+export default function ImpactResultsDashboard({ results: propResults }: ImpactResultsProps) {
+  const ctx = useSimulation();
+  const results = propResults ?? ctx.results;
 
   if (!results) {
     return null;

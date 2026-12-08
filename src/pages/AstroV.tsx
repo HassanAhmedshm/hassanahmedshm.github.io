@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Target, Shield, BarChart3, Map, Home } from 'lucide-react';
 import SolarSystemViewer from '../components/AstroV/SolarSystemViewer';
 import ControlPanel from '../components/AstroV/ControlPanel';
@@ -26,15 +26,27 @@ function AstroVContent() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [educationalMode, setEducationalMode] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
+  const shakeTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      shakeTimersRef.current.forEach((timer) => clearTimeout(timer));
+      shakeTimersRef.current = [];
+    };
+  }, []);
 
   const handleSimulateWithShake = () => {
+    shakeTimersRef.current.forEach((timer) => clearTimeout(timer));
+    shakeTimersRef.current = [];
     handleSimulate();
-    setTimeout(() => {
+    const startTimer = setTimeout(() => {
       setIsShaking(true);
-      setTimeout(() => {
+      const stopTimer = setTimeout(() => {
         setIsShaking(false);
       }, 1000);
+      shakeTimersRef.current.push(stopTimer);
     }, 3000);
+    shakeTimersRef.current.push(startTimer);
   };
 
   const tabs = [
@@ -54,10 +66,7 @@ function AstroVContent() {
         <div className="container mx-auto px-4 py-3 md:py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 md:gap-4">
-              <picture className="contents">
-                <source srcSet="/images/optimized/astrov.webp" type="image/webp" />
-                <img src="/images/astrov.png" alt="AstroV Logo" className="w-10 h-10 md:w-12 md:h-12 object-contain" />
-              </picture>
+              <img src="/images/astrov.png" alt="AstroV Logo" className="w-10 h-10 md:w-12 md:h-12 object-contain" />
               <div className="hidden sm:block">
                 <h1 className="text-xl md:text-3xl font-bold text-white tracking-tight">AstroV</h1>
                 <p className="text-[10px] md:text-xs font-medium text-gray-400 uppercase tracking-widest">Asteroid Impact Simulator</p>
@@ -65,7 +74,7 @@ function AstroVContent() {
             </div>
             <div className="flex items-center gap-2 md:gap-3">
               <a 
-                href="GITHUB_REPO_URL_HERE" 
+                href="https://github.com/AstroV-shm/AstroV" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-gray-600 text-white p-2.5 md:px-6 md:py-2.5 rounded-lg font-bold text-sm transition-all flex items-center gap-2"
@@ -77,7 +86,7 @@ function AstroVContent() {
                 <span className="hidden md:inline">GitHub</span>
               </a>
               <a 
-                href="/" 
+                href="#/" 
                 className="bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-gray-600 text-white p-2.5 md:px-6 md:py-2.5 rounded-lg font-bold text-sm transition-all flex items-center gap-2"
                 title="Portfolio"
               >
@@ -183,10 +192,10 @@ function AstroVContent() {
               </div>
               <div className="grid md:grid-cols-4 gap-6">
                 {[
-                  { icon: Target, label: 'Impact Analysis', desc: 'Simulate asteroid collisions with Earth', tab: 'impact' as const, color: 'red' },
-                  { icon: Map, label: 'Location Targeting', desc: 'Choose impact sites and see effects', tab: 'map' as const, color: 'green' },
-                  { icon: Shield, label: 'Mitigation Plans', desc: 'Test planetary defense systems', tab: 'mitigation' as const, color: 'blue' },
-                  { icon: BarChart3, label: 'Data Insights', desc: 'Analyze impact statistics', tab: 'data' as const, color: 'purple' },
+                  { icon: Target, label: 'Impact Analysis', desc: 'Simulate asteroid collisions with Earth', tab: 'impact' as const, iconBg: 'bg-red-500/10', iconText: 'text-red-400' },
+                  { icon: Map, label: 'Location Targeting', desc: 'Choose impact sites and see effects', tab: 'map' as const, iconBg: 'bg-green-500/10', iconText: 'text-green-400' },
+                  { icon: Shield, label: 'Mitigation Plans', desc: 'Test planetary defense systems', tab: 'mitigation' as const, iconBg: 'bg-blue-500/10', iconText: 'text-blue-400' },
+                  { icon: BarChart3, label: 'Data Insights', desc: 'Analyze impact statistics', tab: 'data' as const, iconBg: 'bg-purple-500/10', iconText: 'text-purple-400' },
                 ].map((feature, i) => {
                   const Icon = feature.icon;
                   return (
@@ -197,8 +206,8 @@ function AstroVContent() {
                     >
                       <div className="absolute inset-0 bg-gradient-to-br from-transparent to-gray-800/50 opacity-0 group-hover:opacity-100 transition-opacity" />
                       <div className="relative">
-                        <div className={`w-12 h-12 rounded-xl bg-${feature.color}-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                          <Icon className={`text-${feature.color}-400`} size={24} />
+                        <div className={`w-12 h-12 rounded-xl ${feature.iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                          <Icon className={feature.iconText} size={24} />
                         </div>
                         <h3 className="text-lg font-bold text-white mb-2">{feature.label}</h3>
                         <p className="text-sm text-gray-400">{feature.desc}</p>
@@ -424,10 +433,7 @@ function AstroVContent() {
         <div className="container mx-auto px-4 py-12">
           <div className="grid md:grid-cols-3 gap-8 items-center border-b border-gray-800 pb-8 mb-8">
             <div className="flex items-center gap-3">
-              <picture className="contents">
-                <source srcSet="/images/optimized/astrov.webp" type="image/webp" />
-                <img src="/images/astrov.png" alt="AstroV Logo" className="w-10 h-10 object-contain grayscale opacity-50" />
-              </picture>
+              <img src="/images/astrov.png" alt="AstroV Logo" className="w-10 h-10 object-contain grayscale opacity-50" />
               <span className="text-xl font-bold text-gray-500 tracking-tighter">AstroV</span>
             </div>
             <div className="text-center">
@@ -442,9 +448,9 @@ function AstroVContent() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-gray-500 text-xs uppercase tracking-widest">
             <p>© 2025 AstroV Team • Open Science Project</p>
             <div className="flex gap-6">
-              <a href="#" className="hover:text-blue-400 transition-colors">Documentation</a>
-              <a href="#" className="hover:text-blue-400 transition-colors">NASA NEO API</a>
-              <a href="#" className="hover:text-blue-400 transition-colors">USGS Data</a>
+              <a href="https://github.com/AstroV-shm/AstroV" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition-colors">Documentation</a>
+              <a href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition-colors">NASA NEO API</a>
+              <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer" className="hover:text-blue-400 transition-colors">USGS Data</a>
             </div>
           </div>
         </div>
